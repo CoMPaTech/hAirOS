@@ -1,7 +1,12 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Device is already configured"
+            "already_configured": "Device is already configured",
+            "detect_error": "Unable to process discovered devices data, check the documentation for supported devices",
+            "discovery_failed": "Unable to start discovery, check logs for details",
+            "listen_error": "Unable to start listening for devices",
+            "no_devices_found": "No devices found on the network",
+            "unique_id_mismatch": "Re-authentication should be used for the same device not a new one"
         },
         "error": {
             "cannot_connect": "Failed to connect",
@@ -10,17 +15,101 @@
             "unknown": "Unexpected error"
         },
         "flow_title": "Ubiquiti airOS device",
+        "progress": {
+            "connecting": "Connecting to the airOS device",
+            "discovering": "Listening for any airOS devices for {seconds} seconds"
+        },
         "step": {
-            "user": {
+            "configure_device": {
+                "data": {
+                    "password": "Password",
+                    "username": "Username"
+                },
+                "data_description": {
+                    "password": "Password configured through the UISP app or web interface",
+                    "username": "Administrator username for the airOS device, normally 'ubnt'"
+                },
+                "description": "Enter the username and password for {device_name}",
+                "sections": {
+                    "additional_settings": {
+                        "data": {
+                            "ssl": "Use HTTPS",
+                            "verify_ssl": "Verify SSL certificate"
+                        },
+                        "data_description": {
+                            "ssl": "Whether the connection should be encrypted (required for most devices)",
+                            "verify_ssl": "Whether the certificate should be verified when using HTTPS. This should be off for self-signed certificates"
+                        },
+                        "name": "Additional settings"
+                    }
+                }
+            },
+            "manual": {
                 "data": {
                     "host": "Host",
                     "password": "Password",
                     "username": "Username"
                 },
                 "data_description": {
-                    "host": "IP-address or hostname of the airOS device",
+                    "host": "IP address or hostname of the airOS device",
                     "password": "Password configured through the UISP app or web interface",
                     "username": "Administrator username for the airOS device, normally 'ubnt'"
+                },
+                "sections": {
+                    "additional_settings": {
+                        "data": {
+                            "ssl": "Use HTTPS",
+                            "verify_ssl": "Verify SSL certificate"
+                        },
+                        "data_description": {
+                            "ssl": "Whether the connection should be encrypted (required for most devices)",
+                            "verify_ssl": "Whether the certificate should be verified when using HTTPS. This should be off for self-signed certificates"
+                        },
+                        "name": "Additional settings"
+                    }
+                }
+            },
+            "reauth_confirm": {
+                "data": {
+                    "password": "Password"
+                },
+                "data_description": {
+                    "password": "Password configured through the UISP app or web interface"
+                }
+            },
+            "reconfigure": {
+                "data": {
+                    "password": "Password"
+                },
+                "data_description": {
+                    "password": "Password configured through the UISP app or web interface"
+                },
+                "sections": {
+                    "additional_settings": {
+                        "data": {
+                            "ssl": "Use HTTPS",
+                            "verify_ssl": "Verify SSL certificate"
+                        },
+                        "data_description": {
+                            "ssl": "Whether the connection should be encrypted (required for most devices)",
+                            "verify_ssl": "Whether the certificate should be verified when using HTTPS. This should be off for self-signed certificates"
+                        },
+                        "name": "Additional settings"
+                    }
+                }
+            },
+            "select_device": {
+                "data": {
+                    "mac_address": "Select the device to configure"
+                },
+                "data_description": {
+                    "mac_address": "Select the device MAC address"
+                }
+            },
+            "user": {
+                "menu_options": {
+                    "discovery": "Listen for airOS devices on the network",
+                    "manual": "Manually configure airOS device"
                 }
             }
         }
@@ -37,10 +126,10 @@
                 "name": "DHCP server"
             },
             "port_forwarding": {
-                "name": "Port forwarding active"
+                "name": "Port forwarding"
             },
             "pppoe": {
-                "name": "PPPoE"
+                "name": "PPPoE link"
             }
         },
         "sensor": {
@@ -54,8 +143,14 @@
                     "router": "Router"
                 }
             },
+            "host_uptime": {
+                "name": "Uptime"
+            },
             "wireless_antenna_gain": {
                 "name": "Antenna gain"
+            },
+            "wireless_distance": {
+                "name": "Wireless distance"
             },
             "wireless_essid": {
                 "name": "Wireless SSID"
@@ -66,8 +161,8 @@
             "wireless_mode": {
                 "name": "Wireless mode",
                 "state": {
-                    "ap-ptp": "Access point",
-                    "sta-ptp": "Station"
+                    "point_to_multipoint": "Point-to-multipoint",
+                    "point_to_point": "Point-to-point"
                 }
             },
             "wireless_polling_dl_capacity": {
@@ -78,6 +173,13 @@
             },
             "wireless_remote_hostname": {
                 "name": "Remote hostname"
+            },
+            "wireless_role": {
+                "name": "Wireless role",
+                "state": {
+                    "access_point": "Access point",
+                    "station": "Station"
+                }
             },
             "wireless_throughput_rx": {
                 "name": "Throughput receive (actual)"
@@ -99,6 +201,18 @@
         },
         "key_data_missing": {
             "message": "Key data not returned from device"
+        },
+        "reboot_failed": {
+            "message": "The device did not accept the reboot request. Try again, or check your device web interface for errors."
+        },
+        "unknown": {
+            "message": "Unexpected error"
+        },
+        "update_connection_authentication_error": {
+            "message": "Authentication or connection failed during firmware update"
+        },
+        "update_error": {
+            "message": "Connection failed during firmware update"
         }
     }
 }

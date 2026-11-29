@@ -1,28 +1,16 @@
 """Helpers for airOS."""
-from __future__ import annotations
 
-import logging
+import ssl
 
-from airos.data import Station
 
-from homeassistant.helpers.device_registry import DeviceInfo
+def build_legacy_context(*, verify_ssl: bool) -> ssl.SSLContext:
+    """Build an SSL context compatible with legacy airOS 6 devices."""
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
+    ctx.minimum_version = ssl.TLSVersion.TLSv1
 
-from .const import DOMAIN
-from .coordinator import AirOSDataUpdateCoordinator
+    if not verify_ssl:
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
 
-_LOGGER = logging.getLogger(__name__)
-
-def get_client_device_info(coordinator: AirOSDataUpdateCoordinator, client_data: Station) -> DeviceInfo:
-    """Generate device info for a client."""
-    remote_type = "Access Point/Uplink" if client_data.remote.mode.value == "ap-ptp" else "Station"
-
-    mac_lower = client_data.mac.lower()
-    unique_id = coordinator.config_entry.unique_id
-
-    device_info: DeviceInfo = {
-        "identifiers": {(DOMAIN, f"remote_{mac_lower}")},
-        "name": f"Remote {remote_type}: {client_data.remote.hostname}",
-    }
-    if unique_id:
-        device_info["via_device"] = (DOMAIN, unique_id)
-    return device_info
+    return ctx

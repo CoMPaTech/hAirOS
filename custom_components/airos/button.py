@@ -1,86 +1,73 @@
 """AirOS button component for Home Assistant."""
-from __future__ import annotations
 
-import logging
+from typing import override
 
-from airos.data import Station
+from airos.exceptions import AirOSException
 
 from homeassistant.components.button import (
     ButtonDeviceClass,
     ButtonEntity,
     ButtonEntityDescription,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import AirOSDataUpdateCoordinator
+from .const import DOMAIN
+from .coordinator import AirOSConfigEntry, AirOSDataUpdateCoordinator
 from .entity import AirOSEntity
-from .helpers import get_client_device_info
 
-_LOGGER = logging.getLogger(__name__)
+PARALLEL_UPDATES = 0
 
-BUTTON_DESCRIPTION = ButtonEntityDescription(
-    key="restart",
+REBOOT_BUTTON = ButtonEntityDescription(
+    key="reboot",
     device_class=ButtonDeviceClass.RESTART,
-    translation_key="restart_connection"
+    entity_registry_enabled_default=False,
 )
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
+    config_entry: AirOSConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the AirOS button from a config entry."""
-    coordinator = config_entry.runtime_data
-    entities = []
-
-    entities=[AirOSClientButton(coordinator, client_data) for client_data in coordinator.data.wireless.sta]
-
-    async_add_entities(entities, update_before_add=False)
+    async_add_entities(
+        [AirOSRebootButton(config_entry.runtime_data.status, REBOOT_BUTTON)]
+    )
 
 
-class AirOSClientButton(AirOSEntity, ButtonEntity):
-    """Represents a button to force restart connection for a client."""
-
-    _attr_has_entity_name = True
-    _attr_device_class = ButtonDeviceClass.RESTART
+class AirOSRebootButton(AirOSEntity, ButtonEntity):
+    """Button to reboot device."""
 
     entity_description: ButtonEntityDescription
 
-    def __init__(self, coordinator: AirOSDataUpdateCoordinator, client_data: Station) -> None:
+    def __init__(
+        self,
+        coordinator: AirOSDataUpdateCoordinator,
+        description: ButtonEntityDescription,
+    ) -> None:
         """Initialize the AirOS client button."""
         super().__init__(coordinator)
-        self._client_data = client_data
-        self.coordinator = coordinator
-        self.entity_description = BUTTON_DESCRIPTION
 
-        self.mac_lower = client_data.mac.replace(":", "").lower()
-        self._attr_unique_id = f"{coordinator.config_entry.unique_id}_{self.mac_lower}_restart_connection"
+        self.entity_description = description
+        self._attr_unique_id = f"{coordinator.data.derived.mac}_{description.key}"
 
-        self._attr_device_info = get_client_device_info(coordinator, self._client_data)
-
-        self._attr_name = "Restart Connection"
-
+    @override
     async def async_press(self) -> None:
-        """Handle the button press to force restart the client connection."""
-        mac_address = self._client_data.mac
-        if not mac_address:
-            _LOGGER.error("Cannot restart connection: MAC address not found for client")
-            return
-
-        log = f"Attempting to force restart connection for client: {mac_address}"
-        _LOGGER.error(log)
+        """Handle the button press to reboot the device."""
         try:
             await self.coordinator.airos_device.login()
-            result = await self.coordinator.airos_device.stakick(mac_address)
-            log = f"Restart resulted in {result}"
-            _LOGGER.error(log)
+            result = await self.coordinator.airos_device.reboot()
 
-        except Exception as e:  # noqa: BLE001
-            log = f"Failed to restart client {mac_address}: {e}"
-            _LOGGER.error(log)
+        except AirOSException as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="cannot_connect",
+            ) from err
 
-    def _get_remote_type(self) -> str:
-        """Determine remote type."""
-        return "Access Point/Uplink" if self._client_data.remote.mode.value == "ap-ptp" else "Station"
+        if not result:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="reboot_failed",
+            ) from None

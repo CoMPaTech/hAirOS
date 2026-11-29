@@ -1,7 +1,5 @@
 """Diagnostics support for airOS."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
@@ -14,7 +12,6 @@ IP_REDACT = ["addr", "ipaddr", "ip6addr", "lastip"]  # IP related
 HW_REDACT = ["apmac", "hwaddr", "mac"]  # MAC address
 TO_REDACT_HA = [CONF_HOST, CONF_PASSWORD]
 TO_REDACT_AIROS = [
-    "device_id",
     "hostname",  # Prevent leaking device naming
     "essid",  # Network SSID
     "lat",  # GPS latitude to prevent exposing location data.
@@ -30,5 +27,15 @@ async def async_get_config_entry_diagnostics(
     """Return diagnostics for a config entry."""
     return {
         "entry_data": async_redact_data(entry.data, TO_REDACT_HA),
-        "data": async_redact_data(entry.runtime_data.data.to_dict(), TO_REDACT_AIROS),
+        "data": {
+            "status_data": async_redact_data(
+                entry.runtime_data.status.data.to_dict(), TO_REDACT_AIROS
+            ),
+            "firmware_data": async_redact_data(
+                entry.runtime_data.firmware.data
+                if entry.runtime_data.firmware is not None
+                else {},
+                TO_REDACT_AIROS,
+            ),
+        },
     }

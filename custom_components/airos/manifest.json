@@ -1,12 +1,17 @@
 {
   "domain": "airos",
-  "name": "Ubiquiti UISP AirOS",
+  "name": "Ubiquiti airOS",
+  "categories": ["computers_network.routers_network"],
   "codeowners": ["@CoMPaTech"],
   "config_flow": true,
-  "documentation": "https://github.com/CoMPaTech/hairos",
+  "connectivity": ["network"],
+  "dhcp": [{ "registered_devices": true }],
+  "documentation": "https://github.com/CoMPaTech/hAirOS",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/CoMPaTech/hairos/issues",
-  "requirements": ["airos==0.1.6"],
-  "version": "0.1.6"
+  "issue_tracker": "https://github.com/CoMPaTech/hAirOS/issues",
+  "requirements": [
+    "airos @ git+https://github.com/CoMPaTech/python-airos@176db3aada2dac8bcda010fc05580a710440977c"
+  ],
+  "version": "0.2.0"
 }

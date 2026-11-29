@@ -1,16 +1,16 @@
 """Diagnostic tests for airOS."""
 
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
-from homeassistant.components.airos.coordinator import AirOSData
-from homeassistant.core import HomeAssistant
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
+from pytest_homeassistant.typing import Any, ClientSessionGenerator
 from syrupy.assertion import SnapshotAssertion
 
-from . import setup_integration
+from homeassistant.components.airos.coordinator import AirOS8Data
+from homeassistant.core import HomeAssistant
 
-from tests.common import MockConfigEntry
-from tests.components.diagnostics import get_diagnostics_for_config_entry
-from tests.typing import ClientSessionGenerator
+from . import setup_integration
 
 
 async def test_diagnostics(
@@ -18,8 +18,10 @@ async def test_diagnostics(
     hass_client: ClientSessionGenerator,
     mock_airos_client: MagicMock,
     mock_config_entry: MockConfigEntry,
-    ap_fixture: AirOSData,
+    ap_status_fixture: AirOS8Data,
+    ap_firmware_fixture: dict[str, Any],
     snapshot: SnapshotAssertion,
+    mock_async_get_firmware_data: AsyncMock,
 ) -> None:
     """Test diagnostics."""
 
