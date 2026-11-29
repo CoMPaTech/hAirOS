@@ -2,10 +2,10 @@
 
 ## Changelog
 
-### NOV 2026 [0.2.0]
+### NOV 2026 [2.2.0a1]
 
 - Resync with the Home Assistant core `airos` integration (core `dev`, compatible with 2026.11)
-- Test build for airMAX GigaBeam support ([python-airos#291](https://github.com/CoMPaTech/python-airos/issues/291)): uses the `AirOSGigaBeam` class when the device reports a GigaBeam model, with `airos` installed from the `feat/gigabeam` branch of python-airos
+- Test build for airMAX GigaBeam support ([python-airos#291](https://github.com/CoMPaTech/python-airos/issues/291)): uses the `AirOSGigaBeam` class when the device reports a GigaBeam model, with `airos` installed from the latest `feat/gigabeam` commit of python-airos
 
 ### JUL 2025 [0.1.0]
 

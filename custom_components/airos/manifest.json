@@ -13,5 +13,5 @@
   "requirements": [
     "airos @ git+https://github.com/CoMPaTech/python-airos@176db3aada2dac8bcda010fc05580a710440977c"
   ],
-  "version": "0.2.0"
+  "version": "2.2.0a1"
 }
