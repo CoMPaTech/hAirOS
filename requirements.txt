@@ -1,2 +1,2 @@
 aiohttp
-airos==0.6.4
+airos @ git+https://github.com/CoMPaTech/python-airos@176db3aada2dac8bcda010fc05580a710440977c

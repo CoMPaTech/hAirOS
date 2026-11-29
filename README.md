@@ -12,6 +12,10 @@
 [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=CoMPaTech_hAirOS&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=CoMPaTech_hAirOS)
 [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=CoMPaTech_hAirOS&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=CoMPaTech_hAirOS)
 
+## Testing GigaBeam support
+
+This version is the Home Assistant core `airos` integration plus test support for the airMAX GigaBeam ([python-airos#291](https://github.com/CoMPaTech/python-airos/issues/291)). Installing it replaces the core `airos` integration until you remove it again. Please share a debug log (`airos` and `custom_components.airos`) in the issue.
+
 ## Requirements
 
 Only tested/confirmed with airOS 8 on:
@@ -21,7 +25,7 @@ Only tested/confirmed with airOS 8 on:
 
 ## Installation
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CoMPaTech&repository=hAirOShAirOhAirOSntegrations)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CoMPaTech&repository=hAirOS&category=integration)
 
 ## Configuration
 

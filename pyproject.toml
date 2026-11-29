@@ -1,9 +1,9 @@
 [project]
 name = "airos-beta"
-version = "0.1.6"
+version = "2.2.0a1"
 description = "Ubiquiti AirOS beta custom-component"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 license = "MIT"
 keywords = ["ubiquiti", "uisp", "airos"]
 authors = [
@@ -19,7 +19,7 @@ classifiers = [
   "Programming Language :: Python",
   "Intended Audience :: Testers",
   "Operating System :: OS Independent",
-  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Home Automation",]
 dependencies = ["homeassistant","airos"]
 
@@ -28,11 +28,11 @@ dependencies = ["homeassistant","airos"]
 "Bug Reports" = "https://github.com/compatech/hAirOS/issues"
 
 [tool.black]
-target-version = ["py313"]
+target-version = ["py314"]
 exclude = 'generated'
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 
 lint.select = [
     "B002", # Python does not support the unary prefix increment
