@@ -2,6 +2,10 @@
 
 ## Changelog
 
+### DEC 2026 [2.2.0a2]
+
+- GigaBeam: link capacity sensors now show the 60 GHz link when it is active instead of the 5 GHz backup radio ([python-airos#291](https://github.com/CoMPaTech/python-airos/issues/291))
+
 ### NOV 2026 [2.2.0a1]
 
 - Resync with the Home Assistant core `airos` integration (core `dev`, compatible with 2026.11)
