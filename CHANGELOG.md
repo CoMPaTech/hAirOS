@@ -2,6 +2,11 @@
 
 ## Changelog
 
+### DEC 2026 [2.2.0a3]
+
+- GigaBeam: the 60 GHz radio is the main link, so wireless frequency and capacity now always show the 60 GHz radio (capacity unknown while it is down) ([python-airos#291](https://github.com/CoMPaTech/python-airos/issues/291))
+- GigaBeam: added 60 GHz and 5 GHz link (connectivity) binary sensors, active band, per radio signal, link uptime, connected time and availability, 5 GHz frequency and capacity, overall link availability and time since NTP sync (diagnostic)
+
 ### DEC 2026 [2.2.0a2]
 
 - GigaBeam: link capacity sensors now show the 60 GHz link when it is active instead of the 5 GHz backup radio ([python-airos#291](https://github.com/CoMPaTech/python-airos/issues/291))
