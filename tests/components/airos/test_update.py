@@ -69,6 +69,7 @@ async def test_update_entity(
     [
         "airos_NanoStation_loco_M5_v6.3.16_XM_sta.json",
         "airos_NanoStation_M5_sta_v6.3.16.json",
+        "airos_wave_nano_ap-ptp.json",
     ],
     indirect=True,
 )

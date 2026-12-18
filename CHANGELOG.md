@@ -2,6 +2,14 @@
 
 ## Changelog
 
+### DEC 2026 [2.3.0a1]
+
+- Resync with the Home Assistant core `airos` integration (core `dev`)
+- Uses `airos` 0.8.0 from PyPI instead of a git commit
+- Test build for Ubiquiti Wave support (Wave Nano, point-to-point, [python-airos#299](https://github.com/CoMPaTech/python-airos/issues/299)): detected through the firmware family, uses the `AirOSWave` class
+- Wave: the GigaBeam 60 GHz and 5 GHz radio sensors and link binary sensors, throughput, temperature, 60 GHz link scores, remote signal and EIRP
+- Wave: no reboot button and no firmware update entity yet, the library does not support these on Wave
+
 ### DEC 2026 [2.2.0a3]
 
 - GigaBeam: the 60 GHz radio is the main link, so wireless frequency and capacity now always show the 60 GHz radio (capacity unknown while it is down) ([python-airos#291](https://github.com/CoMPaTech/python-airos/issues/291))

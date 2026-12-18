@@ -12,9 +12,9 @@
 [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=CoMPaTech_hAirOS&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=CoMPaTech_hAirOS)
 [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=CoMPaTech_hAirOS&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=CoMPaTech_hAirOS)
 
-## Testing GigaBeam support
+## Testing Wave support
 
-This version is the Home Assistant core `airos` integration plus test support for the airMAX GigaBeam ([python-airos#291](https://github.com/CoMPaTech/python-airos/issues/291)). Installing it replaces the core `airos` integration until you remove it again. Please share a debug log (`airos` and `custom_components.airos`) in the issue.
+This version is the Home Assistant core `airos` integration plus test support for Ubiquiti Wave devices such as the Wave Nano ([python-airos#299](https://github.com/CoMPaTech/python-airos/issues/299)). GigaBeam support is already part of Home Assistant core. Installing this replaces the core `airos` integration until you remove it again. Please share a debug log (`airos` and `custom_components.airos`) in the issue.
 
 ## Requirements
 

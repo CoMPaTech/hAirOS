@@ -10,8 +10,6 @@
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/CoMPaTech/hAirOS/issues",
-  "requirements": [
-    "airos @ git+https://github.com/CoMPaTech/python-airos@663fbe75886cf9bba908cf7b7b981f62c23887ee"
-  ],
-  "version": "2.2.0a3"
+  "requirements": ["airos==0.8.0"],
+  "version": "2.3.0a1"
 }

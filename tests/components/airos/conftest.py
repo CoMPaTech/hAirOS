@@ -6,9 +6,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from airos.airos6 import AirOS6Data
 from airos.airos8 import AirOS8Data
-from airos.data import GigaBeamData
+from airos.data import GigaBeamData, WaveData
 from airos.gigabeam import is_gigabeam
 from airos.helpers import DetectDeviceData
+from airos.wave import WAVE_FAMILY
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, load_json_object_fixture
 
@@ -43,6 +44,8 @@ def ap_status_fixture(request: pytest.FixtureRequest) -> AirOSData:
             f"Could not parse firmware version from '{fwversion}'"
         ) from err
 
+    if json_data.get("host", {}).get("family") == WAVE_FAMILY:
+        return WaveData.from_dict(json_data)
     if is_gigabeam(json_data.get("host", {}).get("devmodel")):
         return GigaBeamData.from_dict(json_data)
     if fw_major == 6:
@@ -66,6 +69,7 @@ def mock_airos_class() -> Generator[MagicMock]:
         patch("homeassistant.components.airos.AirOS8", autospec=True) as mock_class,
         patch("homeassistant.components.airos.AirOS6", new=mock_class),
         patch("homeassistant.components.airos.AirOSGigaBeam", new=mock_class),
+        patch("homeassistant.components.airos.AirOSWave", new=mock_class),
         patch("homeassistant.components.airos.config_flow.AirOS8", new=mock_class),
         patch("homeassistant.components.airos.config_flow.AirOS6", new=mock_class),
         patch("homeassistant.components.airos.coordinator.AirOS8", new=mock_class),
@@ -123,6 +127,7 @@ def mock_async_get_firmware_data(ap_status_fixture: AirOSData):
         devmodel=ap_status_fixture.host.devmodel,
         mac=ap_status_fixture.derived.mac,
         hostname=ap_status_fixture.host.hostname,
+        family=WAVE_FAMILY if isinstance(ap_status_fixture, WaveData) else "airos",
     )
 
     mock = AsyncMock(return_value=return_value)
