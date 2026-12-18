@@ -506,3 +506,28 @@ async def test_setup_entry_with_legacy_ssl_fails_coordinator(
     mock_client_session.assert_called_once()
     mock_build_legacy_context.assert_called_once_with(verify_ssl=DEFAULT_VERIFY_SSL)
     legacy_session.close.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
+)
+@pytest.mark.usefixtures("mock_async_get_firmware_data")
+async def test_setup_entry_wave(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_airos_class: MagicMock,
+    mock_airos_client: MagicMock,
+) -> None:
+    """Test a Wave device is set up with the Wave class and no firmware check."""
+    mock_config_entry.add_to_hass(hass)
+
+    with patch(
+        "homeassistant.components.airos.AirOSWave", return_value=mock_airos_client
+    ) as mock_wave_class:
+        await hass.config_entries.async_setup(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    mock_wave_class.assert_called_once()
+    mock_airos_class.assert_not_called()
+    assert mock_config_entry.runtime_data.firmware is None

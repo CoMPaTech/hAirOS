@@ -27,6 +27,8 @@ from . import AirOSData, setup_integration
         "airos_loco5ac_ap-ptp.json",  # v8 ptp
         "airos_GigaBeam_ap-ptp_v1.4.5.json",  # GigaBeam AP
         "airos_GigaBeam_sta-ptp_v1.5.1.json",  # GigaBeam station
+        "airos_wave_nano_ap-ptp.json",  # Wave AP
+        "airos_wave_nano_sta-ptp.json",  # Wave station
     ],
     indirect=True,
 )
@@ -94,6 +96,7 @@ async def test_sensor_update_exception_handling(
     assert signal_state.state == "13", f"Expected state 13, got {signal_state.state}"
 
 
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 @pytest.mark.parametrize(
     ("ap_status_fixture"), ["airos_GigaBeam_sta-ptp_v1.5.1.json"], indirect=True
 )
@@ -104,6 +107,7 @@ async def test_sensor_update_exception_handling(
         # Clock fell back after losing NTP (seen in python-airos#291)
         ("2023-01-01 00:00:00", "2026-12-09 19:47:31", "-124314451"),
         ("2026-12-09 19:52:23", None, "unknown"),
+        ("2026-12-09 19:52:23", "never", "unknown"),
     ],
 )
 async def test_gigabeam_ntp_sync_age(

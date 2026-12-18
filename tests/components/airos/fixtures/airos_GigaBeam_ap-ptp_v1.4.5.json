@@ -44,12 +44,7 @@
         "rx_dropped": 0,
         "rx_errors": 0,
         "rx_packets": 2833845,
-        "snr": [
-          1404209,
-          0,
-          0,
-          0
-        ],
+        "snr": [1404209, 0, 0, 0],
         "speed": 1000,
         "tx_bytes": 175389223,
         "tx_dropped": 0,
