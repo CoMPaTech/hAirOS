@@ -384,6 +384,7 @@ WAVE_SENSORS: tuple[WaveSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: data.host.temperature,
+        entity_registry_enabled_default=False,
     ),
     WaveSensorEntityDescription(
         key="radio_60ghz_remote_signal",

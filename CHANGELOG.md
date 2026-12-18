@@ -7,7 +7,7 @@
 - Resync with the Home Assistant core `airos` integration (core `dev`)
 - Uses `airos` 0.8.0 from PyPI instead of a git commit
 - Test build for Ubiquiti Wave support (Wave Nano, point-to-point, [python-airos#299](https://github.com/CoMPaTech/python-airos/issues/299)): detected through the firmware family, uses the `AirOSWave` class
-- Wave: the GigaBeam 60 GHz and 5 GHz radio sensors and link binary sensors, throughput, temperature, 60 GHz link scores, remote signal and EIRP
+- Wave: the GigaBeam 60 GHz and 5 GHz radio sensors and link binary sensors, throughput and 60 GHz link scores, plus (disabled by default) temperature, 60 GHz remote signal and radiated power
 - Wave: no reboot button and no firmware update entity yet, the library does not support these on Wave
 
 ### DEC 2026 [2.2.0a3]

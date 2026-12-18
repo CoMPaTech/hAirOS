@@ -186,7 +186,7 @@
                 "name": "60 GHz download link score"
             },
             "radio_60ghz_eirp": {
-                "name": "60 GHz EIRP"
+                "name": "60 GHz radiated power"
             },
             "radio_60ghz_remote_signal": {
                 "name": "60 GHz remote signal"
