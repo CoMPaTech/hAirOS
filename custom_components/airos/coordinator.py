@@ -14,6 +14,8 @@ from airos.exceptions import (
     AirOSConnectionSetupError,
     AirOSDataMissingError,
     AirOSDeviceConnectionError,
+    AirOSKeyDataMissingError,
+    AirOSNotSupportedError,
 )
 from airos.gigabeam import AirOSGigaBeam
 from airos.helpers import DetectDeviceData
@@ -103,7 +105,12 @@ class AirOSDataUpdateCoordinator(DataUpdateCoordinator[AirOSDataDetect]):
 
 
 class AirOSFirmwareUpdateCoordinator(DataUpdateCoordinator[AirOSUpdateData]):
-    """Class to manage fetching AirOS firmware."""
+    """Class to manage fetching AirOS firmware.
+
+    By default the device is asked (after a login) through its update check.
+    An ``update_method`` replaces that with a check that does not involve
+    the device, e.g. Home Assistant asking Ubiquiti's firmware server itself.
+    """
 
     config_entry: AirOSConfigEntry
 
@@ -112,9 +119,12 @@ class AirOSFirmwareUpdateCoordinator(DataUpdateCoordinator[AirOSUpdateData]):
         hass: HomeAssistant,
         config_entry: AirOSConfigEntry,
         airos_device: AirOSDeviceDetect,
+        *,
+        update_method: Callable[[], Awaitable[AirOSUpdateData]] | None = None,
     ) -> None:
         """Initialize the coordinator."""
         self.airos_device = airos_device
+        self._update_method = update_method
         super().__init__(
             hass,
             _LOGGER,
@@ -126,6 +136,20 @@ class AirOSFirmwareUpdateCoordinator(DataUpdateCoordinator[AirOSUpdateData]):
     @override
     async def _async_update_data(self) -> AirOSUpdateData:
         """Fetch firmware data from AirOS."""
-        return await async_fetch_airos_data(
-            self.airos_device, self.airos_device.update_check
-        )
+        try:
+            if self._update_method is not None:
+                return await self._update_method()
+            return await async_fetch_airos_data(
+                self.airos_device, self.airos_device.update_check
+            )
+        except (
+            AirOSDeviceConnectionError,
+            AirOSDataMissingError,
+            AirOSKeyDataMissingError,
+            AirOSNotSupportedError,
+        ) as err:
+            # Unknown, not "up to date": e.g. the firmware server is unreachable
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="firmware_check_failed",
+            ) from err

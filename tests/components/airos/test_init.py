@@ -518,7 +518,7 @@ async def test_setup_entry_wave(
     mock_airos_class: MagicMock,
     mock_airos_client: MagicMock,
 ) -> None:
-    """Test a Wave device is set up with the Wave class and no firmware check."""
+    """Test a Wave device is set up with the Wave class and a device firmware check."""
     mock_config_entry.add_to_hass(hass)
 
     with patch(
@@ -528,6 +528,14 @@ async def test_setup_entry_wave(
         await hass.async_block_till_done()
 
     assert mock_config_entry.state is ConfigEntryState.LOADED
-    mock_wave_class.assert_called_once()
+    mock_wave_class.assert_called_once_with(
+        host=ANY,
+        username=ANY,
+        password=ANY,
+        session=ANY,
+        use_ssl=ANY,
+        online_update_check=True,
+    )
     mock_airos_class.assert_not_called()
-    assert mock_config_entry.runtime_data.firmware is None
+    assert mock_config_entry.runtime_data.firmware is not None
+    mock_airos_client.update_check.assert_awaited_once()

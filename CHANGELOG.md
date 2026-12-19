@@ -2,6 +2,13 @@
 
 ## Changelog
 
+### Unreleased
+
+- Wave: firmware update entity (shows new firmware, cannot install it). An option chooses how to check: via the device (default, Home Assistant only talks to the device), from Home Assistant (directly to Ubiquiti), or off
+- Wave and GigaBeam: "Running on backup link" binary sensor, on when traffic runs over the 5 GHz backup radio
+- Wave: 5 GHz remote signal sensor (disabled by default)
+- Firmware update entity: follows the firmware check (so the daily check is scheduled) and is unavailable while the check fails
+
 ### DEC 2026 [2.3.0a1]
 
 - Resync with the Home Assistant core `airos` integration (core `dev`)

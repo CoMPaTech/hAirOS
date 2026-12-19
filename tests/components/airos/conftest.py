@@ -69,13 +69,26 @@ def mock_airos_class() -> Generator[MagicMock]:
         patch("homeassistant.components.airos.AirOS8", autospec=True) as mock_class,
         patch("homeassistant.components.airos.AirOS6", new=mock_class),
         patch("homeassistant.components.airos.AirOSGigaBeam", new=mock_class),
-        patch("homeassistant.components.airos.AirOSWave", new=mock_class),
         patch("homeassistant.components.airos.config_flow.AirOS8", new=mock_class),
         patch("homeassistant.components.airos.config_flow.AirOS6", new=mock_class),
         patch("homeassistant.components.airos.coordinator.AirOS8", new=mock_class),
         patch("homeassistant.components.airos.coordinator.AirOS6", new=mock_class),
+        # AirOSWave takes extra arguments (online_update_check), so it can not
+        # share the AirOS8 autospec; it returns the same client
+        patch(
+            "homeassistant.components.airos.AirOSWave",
+            new=MagicMock(return_value=mock_class.return_value),
+        ),
     ):
         yield mock_class
+
+
+@pytest.fixture
+def mock_airos_wave_class(mock_airos_class: MagicMock) -> MagicMock:
+    """Return the mocked AirOSWave class."""
+    from homeassistant.components import airos  # noqa: PLC0415
+
+    return airos.AirOSWave
 
 
 @pytest.fixture
