@@ -16,6 +16,29 @@
 
 This version is the Home Assistant core `airos` integration plus test support for Ubiquiti Wave devices such as the Wave Nano ([python-airos#299](https://github.com/CoMPaTech/python-airos/issues/299)). GigaBeam support is already part of Home Assistant core. Installing this replaces the core `airos` integration until you remove it again. Please share a debug log (`airos` and `custom_components.airos`) in the issue.
 
+For Wave devices this version adds:
+
+- A firmware update entity that shows when new firmware is available. It cannot install firmware on Wave devices, update from the device's web interface instead.
+- A **Configure** option choosing how new firmware is checked for, once a day:
+  - **Via the device** (default): the device asks Ubiquiti, like its web interface does, so Home Assistant only talks to the device.
+  - **From Home Assistant**: Home Assistant asks Ubiquiti directly, which also works when the device itself has no internet access.
+  - **Off**: no firmware check and no update entity.
+- A "Running on backup link" binary sensor, on when traffic runs over the 5 GHz backup radio instead of 60 GHz (also for GigaBeam).
+- A "5 GHz remote signal" sensor, the signal of the backup link as received by the other end (disabled by default).
+
+### Known issues
+
+Each time a Wave device is set up, the log shows an error from `airos.base` like `Request to https://<host>/api/auth failed with status 401: Unauthorized`. This is harmless: device detection first tries an airOS login, which Wave devices reject, and then recognizes the Wave. To hide the message, add a log filter to `configuration.yaml`:
+
+```yaml
+logger:
+  filters:
+    airos.base:
+      - "Request to https://.*/api/auth failed with status 401"
+```
+
+Note that this also hides real login failures on airOS 8 devices, narrow the pattern to the Wave addresses if needed.
+
 ## Requirements
 
 Only tested/confirmed with airOS 8 on:
@@ -30,6 +53,8 @@ Only tested/confirmed with airOS 8 on:
 ## Configuration
 
 Configure this integration the usual way, requiring your username (`ubnt`), password and IP address of the airOS device.
+
+Wave devices also have a **Configure** option for the firmware update check (see [Testing Wave support](#testing-wave-support)), other devices have no options.
 
 ## What it provides
 
