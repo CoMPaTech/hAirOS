@@ -396,6 +396,15 @@ WAVE_SENSORS: tuple[WaveSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
     ),
     WaveSensorEntityDescription(
+        key="radio_5ghz_remote_signal",
+        translation_key="radio_5ghz_remote_signal",
+        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.wireless.radio_5ghz.remote_signal,
+        entity_registry_enabled_default=False,
+    ),
+    WaveSensorEntityDescription(
         key="radio_60ghz_dl_link_score",
         translation_key="radio_60ghz_dl_link_score",
         native_unit_of_measurement=PERCENTAGE,

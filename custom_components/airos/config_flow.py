@@ -21,7 +21,7 @@ from airos.exceptions import (
 )
 from airos.gigabeam import AirOSGigaBeam
 from airos.helpers import DetectDeviceData, async_get_firmware_data
-from airos.wave import AirOSWave
+from airos.wave import WAVE_FAMILY, AirOSWave
 import probatio
 
 from homeassistant.config_entries import (
@@ -29,6 +29,7 @@ from homeassistant.config_entries import (
     SOURCE_RECONFIGURE,
     ConfigFlow,
     ConfigFlowResult,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import (
     CONF_HOST,
@@ -37,10 +38,14 @@ from homeassistant.const import (
     CONF_USERNAME,
     CONF_VERIFY_SSL,
 )
+from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -48,17 +53,21 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
 from .const import (
+    CONF_FIRMWARE_CHECK,
     CONF_LEGACY_SSL,
+    DEFAULT_FIRMWARE_CHECK,
     DEFAULT_SSL,
     DEFAULT_USERNAME,
     DEFAULT_VERIFY_SSL,
     DEVICE_NAME,
     DOMAIN,
+    FIRMWARE_CHECK_OPTIONS,
     HOSTNAME,
     IP_ADDRESS,
     MAC_ADDRESS,
     SECTION_ADDITIONAL_SETTINGS,
 )
+from .coordinator import AirOSConfigEntry
 from .helpers import build_legacy_context
 
 _LOGGER = logging.getLogger(__name__)
@@ -91,6 +100,20 @@ STEP_MANUAL_DATA_SCHEMA = STEP_DISCOVERY_DATA_SCHEMA.extend(
 )
 
 
+def _is_wave_entry(entry: AirOSConfigEntry) -> bool:
+    """Return True if the entry is set up and its device is a Wave.
+
+    The device family is only known after setup, it is not stored. Options
+    are offered for every entry (Home Assistant caches that per entry,
+    possibly before setup), non-Wave entries abort the options flow.
+    """
+    runtime_data = getattr(entry, "runtime_data", None)
+    return (
+        runtime_data is not None
+        and runtime_data.status.device_data["family"] == WAVE_FAMILY
+    )
+
+
 class AirOSConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Ubiquiti airOS."""
 
@@ -98,6 +121,13 @@ class AirOSConfigFlow(ConfigFlow, domain=DOMAIN):
     MINOR_VERSION = 1
 
     _discovery_task: asyncio.Task | None = None
+
+    @staticmethod
+    @callback
+    @override
+    def async_get_options_flow(config_entry: AirOSConfigEntry) -> AirOSOptionsFlow:
+        """Return the options flow."""
+        return AirOSOptionsFlow()
 
     def __init__(self) -> None:
         """Initialize the config flow."""
@@ -466,3 +496,37 @@ class AirOSConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Abort if discovery fails for other reasons."""
         return self.async_abort(reason="discovery_failed")
+
+
+class AirOSOptionsFlow(OptionsFlowWithReload):
+    """Options for an airOS device (Wave only: the firmware update check)."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose how to check for new firmware."""
+        if not _is_wave_entry(self.config_entry):
+            return self.async_abort(reason="options_not_supported")
+
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+
+        current = self.config_entry.options.get(
+            CONF_FIRMWARE_CHECK, DEFAULT_FIRMWARE_CHECK
+        )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=probatio.Schema(
+                {
+                    probatio.Required(
+                        CONF_FIRMWARE_CHECK, default=current
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=FIRMWARE_CHECK_OPTIONS,
+                            translation_key=CONF_FIRMWARE_CHECK,
+                            mode=SelectSelectorMode.LIST,
+                        )
+                    ),
+                }
+            ),
+        )

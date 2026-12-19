@@ -116,6 +116,9 @@
     },
     "entity": {
         "binary_sensor": {
+            "backup_link_active": {
+                "name": "Running on backup link"
+            },
             "dhcp6_server": {
                 "name": "DHCPv6 server"
             },
@@ -166,6 +169,9 @@
             },
             "radio_5ghz_frequency": {
                 "name": "5 GHz frequency"
+            },
+            "radio_5ghz_remote_signal": {
+                "name": "5 GHz remote signal"
             },
             "radio_5ghz_signal": {
                 "name": "5 GHz signal"
@@ -263,6 +269,9 @@
         "error_data_missing": {
             "message": "Data incomplete or missing"
         },
+        "firmware_check_failed": {
+            "message": "Unable to check for new firmware"
+        },
         "invalid_auth": {
             "message": "Invalid authentication"
         },
@@ -280,6 +289,31 @@
         },
         "update_error": {
             "message": "Connection failed during firmware update"
+        }
+    },
+    "options": {
+        "abort": {
+            "options_not_supported": "This device has no options. Options are only available for Wave devices, while the integration is loaded."
+        },
+        "step": {
+            "init": {
+                "data": {
+                    "firmware_check": "Firmware update check"
+                },
+                "data_description": {
+                    "firmware_check": "Who asks Ubiquiti's firmware server for new firmware once a day. Via the device, Home Assistant only talks to the device. From Home Assistant also works when the device has no internet access of its own."
+                },
+                "title": "Wave options"
+            }
+        }
+    },
+    "selector": {
+        "firmware_check": {
+            "options": {
+                "device": "Via the device",
+                "home_assistant": "From Home Assistant",
+                "off": "Off"
+            }
         }
     }
 }

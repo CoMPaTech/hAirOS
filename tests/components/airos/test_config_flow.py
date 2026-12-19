@@ -17,9 +17,12 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.components.airos.const import (
+    CONF_FIRMWARE_CHECK,
     CONF_LEGACY_SSL,
     DEFAULT_USERNAME,
     DOMAIN,
+    FIRMWARE_CHECK_DEVICE,
+    FIRMWARE_CHECK_HOME_ASSISTANT,
     HOSTNAME,
     IP_ADDRESS,
     MAC_ADDRESS,
@@ -987,3 +990,61 @@ async def test_validate_raise_on_attempted_legacy(
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+@pytest.mark.parametrize(
+    "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
+)
+@pytest.mark.usefixtures("mock_async_get_firmware_data")
+async def test_options_flow_wave(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_airos_client: MagicMock,
+    mock_airos_wave_class: MagicMock,
+) -> None:
+    """Test changing the Wave firmware check reloads with the new method."""
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+    schema = result["data_schema"].schema
+    default = next(k for k in schema if k == CONF_FIRMWARE_CHECK).default()
+    assert default == FIRMWARE_CHECK_DEVICE
+
+    with patch(
+        "homeassistant.components.airos.async_wave_update_check",
+        return_value={"update": False, "version": "4.1.2"},
+    ) as mock_check:
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            user_input={CONF_FIRMWARE_CHECK: FIRMWARE_CHECK_HOME_ASSISTANT},
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert mock_config_entry.options == {
+        CONF_FIRMWARE_CHECK: FIRMWARE_CHECK_HOME_ASSISTANT
+    }
+    # Reloaded: the device class was created again, now without the device check
+    assert mock_airos_wave_class.call_count == 2
+    assert mock_airos_wave_class.call_args.kwargs["online_update_check"] is False
+    mock_check.assert_awaited_once()
+
+
+async def test_options_flow_not_wave(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_airos_client: MagicMock,
+    mock_async_get_firmware_data: AsyncMock,
+) -> None:
+    """Test devices other than Wave have no options."""
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "options_not_supported"

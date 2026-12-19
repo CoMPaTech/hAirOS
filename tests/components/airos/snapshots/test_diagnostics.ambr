@@ -655,6 +655,7 @@
   dict({
     'data': dict({
       'firmware_data': dict({
+        'update': False,
       }),
       'status_data': dict({
         'derived': dict({

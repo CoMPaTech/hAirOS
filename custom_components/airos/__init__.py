@@ -5,6 +5,7 @@ import logging
 from aiohttp import ClientSession, TCPConnector
 from airos.airos6 import AirOS6
 from airos.airos8 import AirOS8
+from airos.data import WaveData
 from airos.exceptions import (
     AirOSConnectionAuthenticationError,
     AirOSConnectionSetupError,
@@ -15,7 +16,7 @@ from airos.exceptions import (
 )
 from airos.gigabeam import AirOSGigaBeam, is_gigabeam
 from airos.helpers import DetectDeviceData, async_get_firmware_data
-from airos.wave import WAVE_FAMILY, AirOSWave
+from airos.wave import WAVE_FAMILY, AirOSWave, async_wave_update_check
 
 from homeassistant.const import (
     CONF_HOST,
@@ -35,17 +36,23 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
+    CONF_FIRMWARE_CHECK,
     CONF_LEGACY_SSL,
+    DEFAULT_FIRMWARE_CHECK,
     DEFAULT_SSL,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
+    FIRMWARE_CHECK_DEVICE,
+    FIRMWARE_CHECK_HOME_ASSISTANT,
     SECTION_ADDITIONAL_SETTINGS,
 )
 from .coordinator import (
     AirOSConfigEntry,
     AirOSDataUpdateCoordinator,
+    AirOSDeviceDetect,
     AirOSFirmwareUpdateCoordinator,
     AirOSRuntimeData,
+    AirOSUpdateData,
 )
 from .helpers import build_legacy_context
 
@@ -117,16 +124,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> Non
             translation_domain=DOMAIN, translation_key="unknown"
         ) from err
 
-    airos_class: type[AirOS8 | AirOS6 | AirOSGigaBeam | AirOSWave] = (
-        AirOS8 if device_data["fw_major"] == 8 else AirOS6
-    )
-    # GigaBeam runs its own firmware line (v1.x), detect it by model
-    if is_gigabeam(device_data["devmodel"]):
-        airos_class = AirOSGigaBeam
-    elif device_data["family"] == WAVE_FAMILY:
-        airos_class = AirOSWave
+    is_wave = device_data["family"] == WAVE_FAMILY
+    firmware_check: str = entry.options.get(CONF_FIRMWARE_CHECK, DEFAULT_FIRMWARE_CHECK)
 
-    airos_device = airos_class(**conn_data)
+    airos_device: AirOSDeviceDetect
+    if is_wave:
+        # Only let the device contact Ubiquiti when the user chose that
+        airos_device = AirOSWave(
+            **conn_data,
+            online_update_check=firmware_check == FIRMWARE_CHECK_DEVICE,
+        )
+    elif is_gigabeam(device_data["devmodel"]):
+        # GigaBeam runs its own firmware line (v1.x), detect it by model
+        airos_device = AirOSGigaBeam(**conn_data)
+    elif device_data["fw_major"] == 8:
+        airos_device = AirOS8(**conn_data)
+    else:
+        airos_device = AirOS6(**conn_data)
 
     data_coordinator = AirOSDataUpdateCoordinator(
         hass, entry, device_data, airos_device
@@ -136,7 +150,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> Non
         await data_coordinator.async_config_entry_first_refresh()
 
         firmware_coordinator: AirOSFirmwareUpdateCoordinator | None = None
-        if device_data["fw_major"] >= 8:
+        if is_wave:
+            firmware_coordinator = _wave_firmware_coordinator(
+                hass, entry, data_coordinator, firmware_check
+            )
+            if firmware_coordinator is not None:
+                # Not a first refresh: an unreachable firmware server
+                # must not block setup, the update entity is unavailable
+                await firmware_coordinator.async_refresh()
+        elif device_data["fw_major"] >= 8:
             firmware_coordinator = AirOSFirmwareUpdateCoordinator(
                 hass, entry, airos_device
             )
@@ -158,6 +180,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> Non
     )
 
     await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)
+
+
+def _wave_firmware_coordinator(
+    hass: HomeAssistant,
+    entry: AirOSConfigEntry,
+    status: AirOSDataUpdateCoordinator,
+    firmware_check: str,
+) -> AirOSFirmwareUpdateCoordinator | None:
+    """Return the firmware coordinator for the chosen Wave firmware check."""
+    if firmware_check == FIRMWARE_CHECK_DEVICE:
+        return AirOSFirmwareUpdateCoordinator(hass, entry, status.airos_device)
+    if firmware_check == FIRMWARE_CHECK_HOME_ASSISTANT:
+        # Talks to Ubiquiti, not the device: always verify certificates
+        session = async_get_clientsession(hass)
+
+        async def _check_from_home_assistant() -> AirOSUpdateData:
+            data = status.data
+            firmware = data.host.firmware if isinstance(data, WaveData) else None
+            return await async_wave_update_check(session, firmware)
+
+        return AirOSFirmwareUpdateCoordinator(
+            hass, entry, status.airos_device, update_method=_check_from_home_assistant
+        )
+    return None
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> None:
