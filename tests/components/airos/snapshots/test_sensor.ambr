@@ -4074,6 +4074,61 @@
     'state': '49.9313888888889',
   })
 # ---
+# name: test_all_entities[airos_wave_nano_ap-ptp.json][sensor.wavenano_ap_5_ghz_remote_signal-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('airos', '00:00:5E:00:00:01')]>,
+    'disabled_by': <RegistryEntryDisabler.INTEGRATION: 'integration'>,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.wavenano_ap_5_ghz_remote_signal',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': '5 GHz remote signal',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
+    'original_icon': None,
+    'original_name': '5 GHz remote signal',
+    'platform': 'airos',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'radio_5ghz_remote_signal',
+    'unique_id': '00:00:5E:00:00:01_radio_5ghz_remote_signal',
+    'unit_of_measurement': 'dBm',
+  })
+# ---
+# name: test_all_entities[airos_wave_nano_ap-ptp.json][sensor.wavenano_ap_5_ghz_remote_signal-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'WaveNano-AP 5 GHz remote signal',
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.wavenano_ap_5_ghz_remote_signal',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '-50',
+  })
+# ---
 # name: test_all_entities[airos_wave_nano_ap-ptp.json][sensor.wavenano_ap_5_ghz_signal-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -5867,6 +5922,61 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '322.975',
+  })
+# ---
+# name: test_all_entities[airos_wave_nano_sta-ptp.json][sensor.wavenano_sta_5_ghz_remote_signal-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('airos', '00:00:5E:00:00:11')]>,
+    'disabled_by': <RegistryEntryDisabler.INTEGRATION: 'integration'>,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.wavenano_sta_5_ghz_remote_signal',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': '5 GHz remote signal',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.SIGNAL_STRENGTH: 'signal_strength'>,
+    'original_icon': None,
+    'original_name': '5 GHz remote signal',
+    'platform': 'airos',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'radio_5ghz_remote_signal',
+    'unique_id': '00:00:5E:00:00:11_radio_5ghz_remote_signal',
+    'unit_of_measurement': 'dBm',
+  })
+# ---
+# name: test_all_entities[airos_wave_nano_sta-ptp.json][sensor.wavenano_sta_5_ghz_remote_signal-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'signal_strength',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'WaveNano-STA 5 GHz remote signal',
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'dBm',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.wavenano_sta_5_ghz_remote_signal',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '-51',
   })
 # ---
 # name: test_all_entities[airos_wave_nano_sta-ptp.json][sensor.wavenano_sta_5_ghz_signal-entry]

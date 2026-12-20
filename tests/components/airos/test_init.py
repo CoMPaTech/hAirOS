@@ -516,18 +516,23 @@ async def test_setup_entry_wave(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     mock_airos_class: MagicMock,
+    mock_airos_wave_class: MagicMock,
     mock_airos_client: MagicMock,
 ) -> None:
-    """Test a Wave device is set up with the Wave class and no firmware check."""
+    """Test a Wave device lets the device check for firmware, like airOS 8."""
     mock_config_entry.add_to_hass(hass)
-
-    with patch(
-        "homeassistant.components.airos.AirOSWave", return_value=mock_airos_client
-    ) as mock_wave_class:
-        await hass.config_entries.async_setup(mock_config_entry.entry_id)
-        await hass.async_block_till_done()
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
 
     assert mock_config_entry.state is ConfigEntryState.LOADED
-    mock_wave_class.assert_called_once()
+    mock_airos_wave_class.assert_called_once_with(
+        host=ANY,
+        username=ANY,
+        password=ANY,
+        session=ANY,
+        use_ssl=ANY,
+        online_update_check=True,
+    )
     mock_airos_class.assert_not_called()
-    assert mock_config_entry.runtime_data.firmware is None
+    assert mock_config_entry.runtime_data.firmware is not None
+    mock_airos_client.update_check.assert_awaited_once()

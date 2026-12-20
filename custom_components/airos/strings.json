@@ -116,6 +116,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "backup_link_active": {
+        "name": "Running on backup link"
+      },
       "dhcp6_server": {
         "name": "DHCPv6 server"
       },
@@ -166,6 +169,9 @@
       },
       "radio_5ghz_frequency": {
         "name": "5 GHz frequency"
+      },
+      "radio_5ghz_remote_signal": {
+        "name": "5 GHz remote signal"
       },
       "radio_5ghz_signal": {
         "name": "5 GHz signal"
@@ -262,6 +268,9 @@
     },
     "error_data_missing": {
       "message": "Data incomplete or missing"
+    },
+    "firmware_check_failed": {
+      "message": "Unable to check for new firmware"
     },
     "invalid_auth": {
       "message": "[%key:common::config_flow::error::invalid_auth%]"

@@ -1,10 +1,9 @@
 """The Ubiquiti airOS integration."""
 
 import logging
+from typing import Any
 
 from aiohttp import ClientSession, TCPConnector
-from airos.airos6 import AirOS6
-from airos.airos8 import AirOS8
 from airos.exceptions import (
     AirOSConnectionAuthenticationError,
     AirOSConnectionSetupError,
@@ -13,9 +12,8 @@ from airos.exceptions import (
     AirOSKeyDataMissingError,
     AirOSTLSCompatibilityError,
 )
-from airos.gigabeam import AirOSGigaBeam, is_gigabeam
-from airos.helpers import DetectDeviceData, async_get_firmware_data
-from airos.wave import WAVE_FAMILY, AirOSWave
+from airos.helpers import DetectDeviceData, async_get_firmware_data, get_device_class
+from airos.wave import WAVE_FAMILY
 
 from homeassistant.const import (
     CONF_HOST,
@@ -117,16 +115,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> Non
             translation_domain=DOMAIN, translation_key="unknown"
         ) from err
 
-    airos_class: type[AirOS8 | AirOS6 | AirOSGigaBeam | AirOSWave] = (
-        AirOS8 if device_data["fw_major"] == 8 else AirOS6
-    )
-    # GigaBeam runs its own firmware line (v1.x), detect it by model
-    if is_gigabeam(device_data["devmodel"]):
-        airos_class = AirOSGigaBeam
-    elif device_data["family"] == WAVE_FAMILY:
-        airos_class = AirOSWave
-
-    airos_device = airos_class(**conn_data)
+    is_wave = device_data["family"] == WAVE_FAMILY
+    # Like airOS 8, a Wave device checks Ubiquiti's server for new firmware
+    # itself (the library only does that for Wave when asked to)
+    wave_options: dict[str, Any] = {"online_update_check": True} if is_wave else {}
+    airos_device = get_device_class(device_data)(**conn_data, **wave_options)
 
     data_coordinator = AirOSDataUpdateCoordinator(
         hass, entry, device_data, airos_device
@@ -136,7 +129,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> Non
         await data_coordinator.async_config_entry_first_refresh()
 
         firmware_coordinator: AirOSFirmwareUpdateCoordinator | None = None
-        if device_data["fw_major"] >= 8:
+        if is_wave:
+            firmware_coordinator = AirOSFirmwareUpdateCoordinator(
+                hass, entry, airos_device
+            )
+            # Not a first refresh: an unreachable firmware server
+            # must not block setup, the update entity is unavailable
+            await firmware_coordinator.async_refresh()
+        elif device_data["fw_major"] >= 8:
             firmware_coordinator = AirOSFirmwareUpdateCoordinator(
                 hass, entry, airos_device
             )

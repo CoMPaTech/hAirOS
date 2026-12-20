@@ -1,16 +1,28 @@
 """Test the Ubiquiti airOS firmware update."""
 
-from unittest.mock import AsyncMock
+from unittest.mock import ANY, AsyncMock, MagicMock
 
 from airos.exceptions import (
     AirOSConnectionAuthenticationError,
     AirOSDeviceConnectionError,
     AirOSException,
+    AirOSKeyDataMissingError,
+    AirOSNotSupportedError,
 )
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from homeassistant.const import Platform
+from homeassistant.components.update import (
+    UpdateEntityFeature,
+    UpdateEntityStateAttribute,
+)
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import (
+    ATTR_SUPPORTED_FEATURES,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+    Platform,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -69,7 +81,6 @@ async def test_update_entity(
     [
         "airos_NanoStation_loco_M5_v6.3.16_XM_sta.json",
         "airos_NanoStation_M5_sta_v6.3.16.json",
-        "airos_wave_nano_ap-ptp.json",
     ],
     indirect=True,
 )
@@ -144,3 +155,82 @@ async def test_update_failure(
         )
 
     assert exc.value.translation_key == translation_key
+
+
+WAVE_UPDATE_AVAILABLE = {
+    "update": True,
+    "version": "4.2.0",
+    "changelog": "https://example.com/changelog.txt",
+}
+
+
+def _update_entity_ids(
+    entity_registry: er.EntityRegistry, entry: MockConfigEntry
+) -> list[str]:
+    return [
+        e.entity_id
+        for e in er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+        if e.domain == "update"
+    ]
+
+
+@pytest.mark.parametrize(
+    "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
+)
+@pytest.mark.usefixtures("mock_async_get_firmware_data")
+async def test_wave_update_entity(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_airos_client: AsyncMock,
+    mock_airos_wave_class: MagicMock,
+) -> None:
+    """Test Wave asks the device for new firmware, without install."""
+    entry = mock_config_entry
+    mock_airos_client.update_check.return_value = WAVE_UPDATE_AVAILABLE
+    await setup_integration(hass, entry, [Platform.UPDATE])
+
+    mock_airos_wave_class.assert_called_once_with(
+        host=ANY,
+        username=ANY,
+        password=ANY,
+        session=ANY,
+        use_ssl=ANY,
+        online_update_check=True,
+    )
+    mock_airos_client.update_check.assert_awaited_once()
+
+    (entity_id,) = _update_entity_ids(entity_registry, entry)
+    state = hass.states.get(entity_id)
+    assert state.state == STATE_ON
+    assert state.attributes[UpdateEntityStateAttribute.LATEST_VERSION] == "4.2.0"
+    assert not state.attributes[ATTR_SUPPORTED_FEATURES] & UpdateEntityFeature.INSTALL
+
+
+@pytest.mark.parametrize(
+    "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
+)
+@pytest.mark.parametrize(
+    "exception",
+    [
+        AirOSDeviceConnectionError,  # Firmware server unreachable
+        AirOSNotSupportedError,  # Firmware without the device proxy
+        AirOSKeyDataMissingError,  # Unknown firmware build string
+    ],
+)
+@pytest.mark.usefixtures("mock_async_get_firmware_data")
+async def test_wave_update_check_failure(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_airos_client: AsyncMock,
+    exception: type[Exception],
+) -> None:
+    """Test a failing firmware check does not block setup."""
+    entry = mock_config_entry
+    mock_airos_client.update_check.side_effect = exception
+    await setup_integration(hass, entry, [Platform.UPDATE])
+
+    assert entry.state is ConfigEntryState.LOADED
+    (entity_id,) = _update_entity_ids(entity_registry, entry)
+    assert hass.states.get(entity_id).state == STATE_UNAVAILABLE

@@ -254,6 +254,57 @@
     'state': 'off',
   })
 # ---
+# name: test_all_entities[airos_GigaBeam_ap-ptp_v1.4.5.json][binary_sensor.redacted_running_on_backup_link-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('airos', 'E6:00:DC:A4:A1:4C')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.redacted_running_on_backup_link',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Running on backup link',
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.PROBLEM: 'problem'>,
+    'original_icon': None,
+    'original_name': 'Running on backup link',
+    'platform': 'airos',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'backup_link_active',
+    'unique_id': 'E6:00:DC:A4:A1:4C_backup_link_active',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_all_entities[airos_GigaBeam_ap-ptp_v1.4.5.json][binary_sensor.redacted_running_on_backup_link-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'problem',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'REDACTED Running on backup link',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.redacted_running_on_backup_link',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
 # name: test_all_entities[airos_GigaBeam_sta-ptp_v1.5.1.json][binary_sensor.redacted_5_ghz_link-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -503,6 +554,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.redacted_pppoe_link',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_all_entities[airos_GigaBeam_sta-ptp_v1.5.1.json][binary_sensor.redacted_running_on_backup_link-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('airos', 'CA:D4:3F:8B:28:BE')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.redacted_running_on_backup_link',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Running on backup link',
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.PROBLEM: 'problem'>,
+    'original_icon': None,
+    'original_name': 'Running on backup link',
+    'platform': 'airos',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'backup_link_active',
+    'unique_id': 'CA:D4:3F:8B:28:BE_backup_link_active',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_all_entities[airos_GigaBeam_sta-ptp_v1.5.1.json][binary_sensor.redacted_running_on_backup_link-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'problem',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'REDACTED Running on backup link',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.redacted_running_on_backup_link',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -1425,6 +1527,57 @@
     'state': 'on',
   })
 # ---
+# name: test_all_entities[airos_wave_nano_ap-ptp.json][binary_sensor.wavenano_ap_running_on_backup_link-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('airos', '00:00:5E:00:00:01')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.wavenano_ap_running_on_backup_link',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Running on backup link',
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.PROBLEM: 'problem'>,
+    'original_icon': None,
+    'original_name': 'Running on backup link',
+    'platform': 'airos',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'backup_link_active',
+    'unique_id': '00:00:5E:00:00:01_backup_link_active',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_all_entities[airos_wave_nano_ap-ptp.json][binary_sensor.wavenano_ap_running_on_backup_link-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'problem',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'WaveNano-AP Running on backup link',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.wavenano_ap_running_on_backup_link',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
 # name: test_all_entities[airos_wave_nano_sta-ptp.json][binary_sensor.wavenano_sta_5_ghz_link-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -1525,5 +1678,56 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'on',
+  })
+# ---
+# name: test_all_entities[airos_wave_nano_sta-ptp.json][binary_sensor.wavenano_sta_running_on_backup_link-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('airos', '00:00:5E:00:00:11')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.wavenano_sta_running_on_backup_link',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Running on backup link',
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.PROBLEM: 'problem'>,
+    'original_icon': None,
+    'original_name': 'Running on backup link',
+    'platform': 'airos',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'backup_link_active',
+    'unique_id': '00:00:5E:00:00:11_backup_link_active',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_all_entities[airos_wave_nano_sta-ptp.json][binary_sensor.wavenano_sta_running_on_backup_link-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'problem',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'WaveNano-STA Running on backup link',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.wavenano_sta_running_on_backup_link',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
   })
 # ---

@@ -4,6 +4,7 @@ import logging
 from typing import Any, override
 
 from airos.exceptions import AirOSConnectionAuthenticationError, AirOSException
+from airos.wave import WAVE_FAMILY
 
 from homeassistant.components.update import (
     UpdateDeviceClass,
@@ -55,8 +56,33 @@ class AirOSUpdateEntity(AirOSEntity, UpdateEntity):
         super().__init__(status)
         self.firmware = firmware
 
+        # The library cannot install firmware on Wave devices (yet)
+        if status.device_data["family"] == WAVE_FAMILY:
+            self._attr_supported_features = UpdateEntityFeature(0)
+
         # Legacy format, kept as migrating existing unique IDs is not worth the risk
         self._attr_unique_id = f"{status.data.derived.mac}_firmware_update"  # pylint: disable=home-assistant-entity-unique-id-redundant-platform
+
+    @override
+    async def async_added_to_hass(self) -> None:
+        """Also follow the firmware coordinator.
+
+        Without a listener the coordinator would not schedule its daily check.
+        """
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self.firmware.async_add_listener(self._handle_coordinator_update)
+        )
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Unavailable while the firmware check fails."""
+        return (
+            super().available
+            and self.firmware.last_update_success
+            and self.firmware.data is not None
+        )
 
     @property
     @override
@@ -68,15 +94,16 @@ class AirOSUpdateEntity(AirOSEntity, UpdateEntity):
     @override
     def latest_version(self) -> str | None:
         """Return the latest firmware version."""
-        if not self.firmware.data.get("update", False):
+        firmware = self.firmware.data or {}
+        if not firmware.get("update", False):
             return self.coordinator.data.host.fwversion
-        return self.firmware.data.get("version")
+        return firmware.get("version")
 
     @property
     @override
     def release_url(self) -> str | None:
         """Return the release url of the latest firmware."""
-        return self.firmware.data.get("changelog")
+        return (self.firmware.data or {}).get("changelog")
 
     @override
     async def async_install(

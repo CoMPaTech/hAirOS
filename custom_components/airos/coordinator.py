@@ -14,6 +14,8 @@ from airos.exceptions import (
     AirOSConnectionSetupError,
     AirOSDataMissingError,
     AirOSDeviceConnectionError,
+    AirOSKeyDataMissingError,
+    AirOSNotSupportedError,
 )
 from airos.gigabeam import AirOSGigaBeam
 from airos.helpers import DetectDeviceData
@@ -126,6 +128,13 @@ class AirOSFirmwareUpdateCoordinator(DataUpdateCoordinator[AirOSUpdateData]):
     @override
     async def _async_update_data(self) -> AirOSUpdateData:
         """Fetch firmware data from AirOS."""
-        return await async_fetch_airos_data(
-            self.airos_device, self.airos_device.update_check
-        )
+        try:
+            return await async_fetch_airos_data(
+                self.airos_device, self.airos_device.update_check
+            )
+        except (AirOSKeyDataMissingError, AirOSNotSupportedError) as err:
+            # Unknown, not "up to date": e.g. a Wave firmware without the proxy
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="firmware_check_failed",
+            ) from err

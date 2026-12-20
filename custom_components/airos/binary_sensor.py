@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import override
 
 from airos.airos8 import AirOS8Data
-from airos.data import AirOSDataBaseClass, GigaBeamData, WaveData
+from airos.data import AirOSDataBaseClass, GBEBand, GigaBeamData, WaveData
 from airos.gigabeam import is_gigabeam
 from airos.wave import WAVE_FAMILY
 
@@ -30,7 +30,7 @@ class AirOSBinarySensorEntityDescription[AirOSDataModel: AirOSDataBaseClass](
 ):
     """Describe an AirOS binary sensor."""
 
-    value_fn: Callable[[AirOSDataModel], bool]
+    value_fn: Callable[[AirOSDataModel], bool | None]
 
 
 AirOS8BinarySensorEntityDescription = AirOSBinarySensorEntityDescription[AirOS8Data]
@@ -82,7 +82,21 @@ AIROS8_BINARY_SENSORS: tuple[AirOS8BinarySensorEntityDescription, ...] = (
     ),
 )
 
+
+def _backup_link_active(data: GigaBeamData | WaveData) -> bool | None:
+    """Return True when traffic runs over the 5 GHz backup instead of 60 GHz."""
+    if (band := data.wireless.active_band) is None:
+        return None
+    return band is not GBEBand.GHZ_60
+
+
 DUAL_RADIO_BINARY_SENSORS: tuple[DualRadioBinarySensorEntityDescription, ...] = (
+    DualRadioBinarySensorEntityDescription(
+        key="backup_link_active",
+        translation_key="backup_link_active",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value_fn=_backup_link_active,
+    ),
     DualRadioBinarySensorEntityDescription(
         key="radio_60ghz_linked",
         translation_key="radio_60ghz_linked",
@@ -150,6 +164,6 @@ class AirOSBinarySensor(AirOSEntity, BinarySensorEntity):
 
     @property
     @override
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         """Return the state of the binary sensor."""
         return self.entity_description.value_fn(self.coordinator.data)

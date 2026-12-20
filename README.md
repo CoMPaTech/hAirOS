@@ -16,6 +16,12 @@
 
 This version is the Home Assistant core `airos` integration plus test support for Ubiquiti Wave devices such as the Wave Nano ([python-airos#299](https://github.com/CoMPaTech/python-airos/issues/299)). GigaBeam support is already part of Home Assistant core. Installing this replaces the core `airos` integration until you remove it again. Please share a debug log (`airos` and `custom_components.airos`) in the issue.
 
+For Wave devices this version adds:
+
+- A firmware update entity that shows when new firmware is available. Like airOS 8 devices, Home Assistant asks the device once a day and the device asks Ubiquiti, just as its web interface does (Home Assistant itself does not contact Ubiquiti). It cannot install firmware on Wave devices, update from the device's web interface instead.
+- A "Running on backup link" binary sensor, on when traffic runs over the 5 GHz backup radio instead of 60 GHz (also for GigaBeam).
+- A "5 GHz remote signal" sensor, the signal of the backup link as received by the other end (disabled by default).
+
 ## Requirements
 
 Only tested/confirmed with airOS 8 on:
