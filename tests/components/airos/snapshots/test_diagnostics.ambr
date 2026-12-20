@@ -642,6 +642,7 @@
     }),
     'entry_data': dict({
       'additional_settings': dict({
+        'online_firmware_check': False,
         'ssl': True,
         'verify_ssl': False,
       }),
@@ -655,7 +656,6 @@
   dict({
     'data': dict({
       'firmware_data': dict({
-        'update': False,
       }),
       'status_data': dict({
         'derived': dict({
@@ -850,6 +850,7 @@
     }),
     'entry_data': dict({
       'additional_settings': dict({
+        'online_firmware_check': False,
         'ssl': True,
         'verify_ssl': False,
       }),

@@ -63,32 +63,32 @@ def mock_setup_entry() -> Generator[AsyncMock]:
 
 
 @pytest.fixture
-def mock_airos_class() -> Generator[MagicMock]:
-    """Fixture to mock the AirOS class itself."""
-    with (
-        patch("homeassistant.components.airos.AirOS8", autospec=True) as mock_class,
-        patch("homeassistant.components.airos.AirOS6", new=mock_class),
-        patch("homeassistant.components.airos.AirOSGigaBeam", new=mock_class),
-        patch("homeassistant.components.airos.config_flow.AirOS8", new=mock_class),
-        patch("homeassistant.components.airos.config_flow.AirOS6", new=mock_class),
-        patch("homeassistant.components.airos.coordinator.AirOS8", new=mock_class),
-        patch("homeassistant.components.airos.coordinator.AirOS6", new=mock_class),
-        # AirOSWave takes extra arguments (online_update_check), so it can not
-        # share the AirOS8 autospec; it returns the same client
-        patch(
-            "homeassistant.components.airos.AirOSWave",
-            new=MagicMock(return_value=mock_class.return_value),
-        ),
-    ):
-        yield mock_class
+def mock_airos_wave_class() -> MagicMock:
+    """Mock the AirOSWave class, which also takes online_update_check."""
+    return MagicMock()
 
 
 @pytest.fixture
-def mock_airos_wave_class(mock_airos_class: MagicMock) -> MagicMock:
-    """Return the mocked AirOSWave class."""
-    from homeassistant.components import airos  # noqa: PLC0415
-
-    return airos.AirOSWave
+def mock_airos_class(mock_airos_wave_class: MagicMock) -> Generator[MagicMock]:
+    """Fixture to mock the AirOS class itself."""
+    with (
+        patch(
+            "homeassistant.components.airos.config_flow.AirOS8", autospec=True
+        ) as mock_class,
+        patch("homeassistant.components.airos.config_flow.AirOS6", new=mock_class),
+        patch("homeassistant.components.airos.coordinator.AirOS8", new=mock_class),
+        patch("homeassistant.components.airos.coordinator.AirOS6", new=mock_class),
+        patch(
+            "homeassistant.components.airos.get_device_class",
+            side_effect=lambda device_data: (
+                mock_airos_wave_class
+                if device_data["family"] == WAVE_FAMILY
+                else mock_class
+            ),
+        ),
+    ):
+        mock_airos_wave_class.return_value = mock_class.return_value
+        yield mock_class
 
 
 @pytest.fixture

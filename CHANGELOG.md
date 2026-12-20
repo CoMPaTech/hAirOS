@@ -2,9 +2,11 @@
 
 ## Changelog
 
-### Unreleased
+### DEC 2026 [2.3.0a2]
 
-- Wave: firmware update entity (shows new firmware, cannot install it). An option chooses how to check: via the device (default, Home Assistant only talks to the device), from Home Assistant (directly to Ubiquiti), or off
+- Uses `airos` 0.8.1: devices are detected through their public identification, so a Wave no longer gets a failed airOS login and the `Request to .../api/auth failed with status 401` error at setup is gone ([python-airos#302](https://github.com/CoMPaTech/python-airos/issues/302))
+- The client class (airOS 6, airOS 8, GigaBeam or Wave) is now picked by the library (`get_device_class`)
+- New "Let the device check for new firmware" setting in the additional settings (off by default, change it with Reconfigure). Currently only used for Wave devices (airOS 8 devices always check): when on, Home Assistant asks the device once a day, the device asks Ubiquiti, and a firmware update entity shows the result (it cannot install firmware on Wave). Home Assistant itself does not contact Ubiquiti
 - Wave and GigaBeam: "Running on backup link" binary sensor, on when traffic runs over the 5 GHz backup radio
 - Wave: 5 GHz remote signal sensor (disabled by default)
 - Firmware update entity: follows the firmware check (so the daily check is scheduled) and is unavailable while the check fails

@@ -105,12 +105,7 @@ class AirOSDataUpdateCoordinator(DataUpdateCoordinator[AirOSDataDetect]):
 
 
 class AirOSFirmwareUpdateCoordinator(DataUpdateCoordinator[AirOSUpdateData]):
-    """Class to manage fetching AirOS firmware.
-
-    By default the device is asked (after a login) through its update check.
-    An ``update_method`` replaces that with a check that does not involve
-    the device, e.g. Home Assistant asking Ubiquiti's firmware server itself.
-    """
+    """Class to manage fetching AirOS firmware."""
 
     config_entry: AirOSConfigEntry
 
@@ -119,12 +114,9 @@ class AirOSFirmwareUpdateCoordinator(DataUpdateCoordinator[AirOSUpdateData]):
         hass: HomeAssistant,
         config_entry: AirOSConfigEntry,
         airos_device: AirOSDeviceDetect,
-        *,
-        update_method: Callable[[], Awaitable[AirOSUpdateData]] | None = None,
     ) -> None:
         """Initialize the coordinator."""
         self.airos_device = airos_device
-        self._update_method = update_method
         super().__init__(
             hass,
             _LOGGER,
@@ -137,18 +129,11 @@ class AirOSFirmwareUpdateCoordinator(DataUpdateCoordinator[AirOSUpdateData]):
     async def _async_update_data(self) -> AirOSUpdateData:
         """Fetch firmware data from AirOS."""
         try:
-            if self._update_method is not None:
-                return await self._update_method()
             return await async_fetch_airos_data(
                 self.airos_device, self.airos_device.update_check
             )
-        except (
-            AirOSDeviceConnectionError,
-            AirOSDataMissingError,
-            AirOSKeyDataMissingError,
-            AirOSNotSupportedError,
-        ) as err:
-            # Unknown, not "up to date": e.g. the firmware server is unreachable
+        except (AirOSKeyDataMissingError, AirOSNotSupportedError) as err:
+            # Unknown, not "up to date": e.g. a Wave firmware without the proxy
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="firmware_check_failed",

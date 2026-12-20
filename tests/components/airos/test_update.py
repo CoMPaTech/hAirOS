@@ -1,6 +1,6 @@
 """Test the Ubiquiti airOS firmware update."""
 
-from unittest.mock import ANY, AsyncMock, MagicMock, patch
+from unittest.mock import ANY, AsyncMock, MagicMock
 
 from airos.exceptions import (
     AirOSConnectionAuthenticationError,
@@ -13,10 +13,9 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.components.airos.const import (
-    CONF_FIRMWARE_CHECK,
+    CONF_ONLINE_FIRMWARE_CHECK,
     DOMAIN,
-    FIRMWARE_CHECK_HOME_ASSISTANT,
-    FIRMWARE_CHECK_OFF,
+    SECTION_ADDITIONAL_SETTINGS,
 )
 from homeassistant.components.update import (
     UpdateEntityFeature,
@@ -25,7 +24,8 @@ from homeassistant.components.update import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
     ATTR_SUPPORTED_FEATURES,
-    STATE_OFF,
+    CONF_SSL,
+    CONF_VERIFY_SSL,
     STATE_ON,
     STATE_UNAVAILABLE,
     Platform,
@@ -164,7 +164,6 @@ async def test_update_failure(
     assert exc.value.translation_key == translation_key
 
 
-WAVE_FIRMWARE = "GMC.ipq5018.v4.1.2.df6966da.261019.0949"
 WAVE_UPDATE_AVAILABLE = {
     "update": True,
     "version": "4.2.0",
@@ -173,15 +172,23 @@ WAVE_UPDATE_AVAILABLE = {
 
 
 def _wave_entry(
-    mock_config_entry: MockConfigEntry, firmware_check: str
+    mock_config_entry: MockConfigEntry, online_firmware_check: bool
 ) -> MockConfigEntry:
-    """Return a copy of the mocked entry with a firmware check option."""
+    """Return a copy of the mocked entry with the online firmware check set."""
     return MockConfigEntry(
         title=mock_config_entry.title,
         domain=DOMAIN,
-        data=dict(mock_config_entry.data),
+        data={
+            **mock_config_entry.data,
+            SECTION_ADDITIONAL_SETTINGS: {
+                CONF_SSL: True,
+                CONF_VERIFY_SSL: False,
+                CONF_ONLINE_FIRMWARE_CHECK: online_firmware_check,
+            },
+        },
         unique_id=mock_config_entry.unique_id,
-        options={CONF_FIRMWARE_CHECK: firmware_check},
+        version=3,
+        minor_version=2,
     )
 
 
@@ -198,17 +205,18 @@ def _update_entity_ids(
 @pytest.mark.parametrize(
     "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
 )
-async def test_wave_update_entity_via_device(
+@pytest.mark.usefixtures("mock_async_get_firmware_data")
+async def test_wave_update_entity_online_check(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     entity_registry: er.EntityRegistry,
     mock_airos_client: AsyncMock,
     mock_airos_wave_class: MagicMock,
-    mock_async_get_firmware_data: AsyncMock,
 ) -> None:
-    """Test the default Wave firmware check asks the device, without install."""
+    """Test the allowed online check asks the device, without install."""
+    entry = _wave_entry(mock_config_entry, online_firmware_check=True)
     mock_airos_client.update_check.return_value = WAVE_UPDATE_AVAILABLE
-    await setup_integration(hass, mock_config_entry, [Platform.UPDATE])
+    await setup_integration(hass, entry, [Platform.UPDATE])
 
     mock_airos_wave_class.assert_called_once_with(
         host=ANY,
@@ -220,7 +228,7 @@ async def test_wave_update_entity_via_device(
     )
     mock_airos_client.update_check.assert_awaited_once()
 
-    (entity_id,) = _update_entity_ids(entity_registry, mock_config_entry)
+    (entity_id,) = _update_entity_ids(entity_registry, entry)
     state = hass.states.get(entity_id)
     assert state.state == STATE_ON
     assert state.attributes[UpdateEntityStateAttribute.LATEST_VERSION] == "4.2.0"
@@ -230,44 +238,16 @@ async def test_wave_update_entity_via_device(
 @pytest.mark.parametrize(
     "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
 )
-async def test_wave_update_entity_from_home_assistant(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
-    entity_registry: er.EntityRegistry,
-    mock_airos_client: AsyncMock,
-    mock_airos_wave_class: MagicMock,
-    mock_async_get_firmware_data: AsyncMock,
-) -> None:
-    """Test Home Assistant can ask Ubiquiti itself instead of the device."""
-    entry = _wave_entry(mock_config_entry, FIRMWARE_CHECK_HOME_ASSISTANT)
-
-    with patch(
-        "homeassistant.components.airos.async_wave_update_check",
-        return_value={"update": False, "version": "4.1.2"},
-    ) as mock_check:
-        await setup_integration(hass, entry, [Platform.UPDATE])
-
-    assert mock_airos_wave_class.call_args.kwargs["online_update_check"] is False
-    mock_check.assert_awaited_once_with(ANY, WAVE_FIRMWARE)
-    mock_airos_client.update_check.assert_not_awaited()
-
-    (entity_id,) = _update_entity_ids(entity_registry, entry)
-    assert hass.states.get(entity_id).state == STATE_OFF
-
-
-@pytest.mark.parametrize(
-    "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
-)
+@pytest.mark.usefixtures("mock_async_get_firmware_data")
 async def test_wave_update_check_off(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     entity_registry: er.EntityRegistry,
     mock_airos_client: AsyncMock,
     mock_airos_wave_class: MagicMock,
-    mock_async_get_firmware_data: AsyncMock,
 ) -> None:
-    """Test no firmware check and no update entity when turned off."""
-    entry = _wave_entry(mock_config_entry, FIRMWARE_CHECK_OFF)
+    """Test no firmware check and no update entity without the online check."""
+    entry = _wave_entry(mock_config_entry, online_firmware_check=False)
     await setup_integration(hass, entry, [Platform.UPDATE])
 
     assert mock_airos_wave_class.call_args.kwargs["online_update_check"] is False
@@ -287,18 +267,19 @@ async def test_wave_update_check_off(
         AirOSKeyDataMissingError,  # Unknown firmware build string
     ],
 )
+@pytest.mark.usefixtures("mock_async_get_firmware_data")
 async def test_wave_update_check_failure(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     entity_registry: er.EntityRegistry,
     mock_airos_client: AsyncMock,
-    mock_async_get_firmware_data: AsyncMock,
     exception: type[Exception],
 ) -> None:
     """Test a failing firmware check does not block setup."""
+    entry = _wave_entry(mock_config_entry, online_firmware_check=True)
     mock_airos_client.update_check.side_effect = exception
-    await setup_integration(hass, mock_config_entry, [Platform.UPDATE])
+    await setup_integration(hass, entry, [Platform.UPDATE])
 
-    assert mock_config_entry.state is ConfigEntryState.LOADED
-    (entity_id,) = _update_entity_ids(entity_registry, mock_config_entry)
+    assert entry.state is ConfigEntryState.LOADED
+    (entity_id,) = _update_entity_ids(entity_registry, entry)
     assert hass.states.get(entity_id).state == STATE_UNAVAILABLE

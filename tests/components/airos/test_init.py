@@ -13,6 +13,7 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.components.airos.const import (
     CONF_LEGACY_SSL,
+    CONF_ONLINE_FIRMWARE_CHECK,
     DEFAULT_SSL,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
@@ -80,6 +81,14 @@ MOCK_CONFIG_V3_1 = {
     SECTION_ADDITIONAL_SETTINGS: {
         CONF_SSL: DEFAULT_SSL,
         CONF_VERIFY_SSL: DEFAULT_VERIFY_SSL,
+    },
+}
+
+MOCK_CONFIG_V3_2 = {
+    **MOCK_CONFIG_V3_1,
+    SECTION_ADDITIONAL_SETTINGS: {
+        **MOCK_CONFIG_V3_1[SECTION_ADDITIONAL_SETTINGS],
+        CONF_ONLINE_FIRMWARE_CHECK: False,
     },
 }
 
@@ -166,8 +175,8 @@ async def test_ssl_migrate_entry(
 
     assert entry.state is ConfigEntryState.LOADED
     assert entry.version == 3
-    assert entry.minor_version == 1
-    assert entry.data == MOCK_CONFIG_V3_1
+    assert entry.minor_version == 2
+    assert entry.data == MOCK_CONFIG_V3_2
 
 
 @pytest.mark.parametrize(
@@ -229,7 +238,7 @@ async def test_uid_migrate_entry(
 
     assert entry.state is ConfigEntryState.LOADED
     assert entry.version == 3
-    assert entry.minor_version == 1
+    assert entry.minor_version == 2
     assert (
         entity_registry.async_get_entity_id(sensor_domain, DOMAIN, old_unique_id)
         is None
@@ -259,8 +268,34 @@ async def test_migrate_additional_settings(
 
     assert entry.state is ConfigEntryState.LOADED
     assert entry.version == 3
-    assert entry.minor_version == 1
-    assert entry.data == MOCK_CONFIG_V3_1
+    assert entry.minor_version == 2
+    assert entry.data == MOCK_CONFIG_V3_2
+
+
+async def test_migrate_online_firmware_check(
+    hass: HomeAssistant,
+    mock_airos_client: MagicMock,
+    mock_async_get_firmware_data: AsyncMock,
+) -> None:
+    """Test existing entries get the online firmware check, off."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        source=SOURCE_USER,
+        data=MOCK_CONFIG_V3_1,
+        entry_id="1",
+        unique_id="airos_device",
+        version=3,
+        minor_version=1,
+    )
+    entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.version == 3
+    assert entry.minor_version == 2
+    assert entry.data == MOCK_CONFIG_V3_2
 
 
 async def test_migrate_future_return(
@@ -516,26 +551,23 @@ async def test_setup_entry_wave(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     mock_airos_class: MagicMock,
+    mock_airos_wave_class: MagicMock,
     mock_airos_client: MagicMock,
 ) -> None:
-    """Test a Wave device is set up with the Wave class and a device firmware check."""
+    """Test a Wave device is set up without online firmware check by default."""
     mock_config_entry.add_to_hass(hass)
-
-    with patch(
-        "homeassistant.components.airos.AirOSWave", return_value=mock_airos_client
-    ) as mock_wave_class:
-        await hass.config_entries.async_setup(mock_config_entry.entry_id)
-        await hass.async_block_till_done()
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
 
     assert mock_config_entry.state is ConfigEntryState.LOADED
-    mock_wave_class.assert_called_once_with(
+    mock_airos_wave_class.assert_called_once_with(
         host=ANY,
         username=ANY,
         password=ANY,
         session=ANY,
         use_ssl=ANY,
-        online_update_check=True,
+        online_update_check=False,
     )
     mock_airos_class.assert_not_called()
-    assert mock_config_entry.runtime_data.firmware is not None
-    mock_airos_client.update_check.assert_awaited_once()
+    assert mock_config_entry.runtime_data.firmware is None
+    mock_airos_client.update_check.assert_not_awaited()
