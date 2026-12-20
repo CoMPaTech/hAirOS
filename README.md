@@ -18,8 +18,7 @@ This version is the Home Assistant core `airos` integration plus test support fo
 
 For Wave devices this version adds:
 
-- A **Let the device check for new firmware** setting under **Additional settings** (off by default, change it later with **Reconfigure**). When on, Home Assistant asks the device once a day and the device asks Ubiquiti, like its web interface does, so Home Assistant only talks to the device. airOS 8 devices always check this way; for Wave it is opt-in because it goes through the device's general HTTPS proxy and the library marks it experimental.
-- A firmware update entity (only with that setting on) that shows when new firmware is available. It cannot install firmware on Wave devices, update from the device's web interface instead.
+- A firmware update entity that shows when new firmware is available. Like airOS 8 devices, Home Assistant asks the device once a day and the device asks Ubiquiti, just as its web interface does (Home Assistant itself does not contact Ubiquiti). It cannot install firmware on Wave devices, update from the device's web interface instead.
 - A "Running on backup link" binary sensor, on when traffic runs over the 5 GHz backup radio instead of 60 GHz (also for GigaBeam).
 - A "5 GHz remote signal" sensor, the signal of the backup link as received by the other end (disabled by default).
 
@@ -37,8 +36,6 @@ Only tested/confirmed with airOS 8 on:
 ## Configuration
 
 Configure this integration the usual way, requiring your username (`ubnt`), password and IP address of the airOS device.
-
-**Additional settings** also has **Let the device check for new firmware** (off by default), currently only used for Wave devices (airOS 8 devices always check) (see [Testing Wave support](#testing-wave-support)).
 
 ## What it provides
 

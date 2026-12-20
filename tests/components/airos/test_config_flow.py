@@ -18,7 +18,6 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.components.airos.const import (
     CONF_LEGACY_SSL,
-    CONF_ONLINE_FIRMWARE_CHECK,
     DEFAULT_USERNAME,
     DOMAIN,
     HOSTNAME,
@@ -47,7 +46,6 @@ RECONFIGURE_STEP = "reconfigure"
 MOCK_ADDITIONAL_SETTINGS = {
     CONF_SSL: True,
     CONF_VERIFY_SSL: False,
-    CONF_ONLINE_FIRMWARE_CHECK: False,
 }
 
 MOCK_CONFIG = {

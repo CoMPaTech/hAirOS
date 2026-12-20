@@ -22,7 +22,3 @@ MAC_ADDRESS = "mac_address"
 DEVICE_NAME = "airOS device"
 
 CONF_LEGACY_SSL = "legacy_ssl"
-
-# Let the device check Ubiquiti's server for new firmware (only used for Wave)
-CONF_ONLINE_FIRMWARE_CHECK = "online_firmware_check"
-DEFAULT_ONLINE_FIRMWARE_CHECK = False

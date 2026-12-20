@@ -12,11 +12,6 @@ from airos.exceptions import (
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from homeassistant.components.airos.const import (
-    CONF_ONLINE_FIRMWARE_CHECK,
-    DOMAIN,
-    SECTION_ADDITIONAL_SETTINGS,
-)
 from homeassistant.components.update import (
     UpdateEntityFeature,
     UpdateEntityStateAttribute,
@@ -24,8 +19,6 @@ from homeassistant.components.update import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
     ATTR_SUPPORTED_FEATURES,
-    CONF_SSL,
-    CONF_VERIFY_SSL,
     STATE_ON,
     STATE_UNAVAILABLE,
     Platform,
@@ -171,27 +164,6 @@ WAVE_UPDATE_AVAILABLE = {
 }
 
 
-def _wave_entry(
-    mock_config_entry: MockConfigEntry, online_firmware_check: bool
-) -> MockConfigEntry:
-    """Return a copy of the mocked entry with the online firmware check set."""
-    return MockConfigEntry(
-        title=mock_config_entry.title,
-        domain=DOMAIN,
-        data={
-            **mock_config_entry.data,
-            SECTION_ADDITIONAL_SETTINGS: {
-                CONF_SSL: True,
-                CONF_VERIFY_SSL: False,
-                CONF_ONLINE_FIRMWARE_CHECK: online_firmware_check,
-            },
-        },
-        unique_id=mock_config_entry.unique_id,
-        version=3,
-        minor_version=2,
-    )
-
-
 def _update_entity_ids(
     entity_registry: er.EntityRegistry, entry: MockConfigEntry
 ) -> list[str]:
@@ -206,15 +178,15 @@ def _update_entity_ids(
     "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
 )
 @pytest.mark.usefixtures("mock_async_get_firmware_data")
-async def test_wave_update_entity_online_check(
+async def test_wave_update_entity(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
     entity_registry: er.EntityRegistry,
     mock_airos_client: AsyncMock,
     mock_airos_wave_class: MagicMock,
 ) -> None:
-    """Test the allowed online check asks the device, without install."""
-    entry = _wave_entry(mock_config_entry, online_firmware_check=True)
+    """Test Wave asks the device for new firmware, without install."""
+    entry = mock_config_entry
     mock_airos_client.update_check.return_value = WAVE_UPDATE_AVAILABLE
     await setup_integration(hass, entry, [Platform.UPDATE])
 
@@ -238,27 +210,6 @@ async def test_wave_update_entity_online_check(
 @pytest.mark.parametrize(
     "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
 )
-@pytest.mark.usefixtures("mock_async_get_firmware_data")
-async def test_wave_update_check_off(
-    hass: HomeAssistant,
-    mock_config_entry: MockConfigEntry,
-    entity_registry: er.EntityRegistry,
-    mock_airos_client: AsyncMock,
-    mock_airos_wave_class: MagicMock,
-) -> None:
-    """Test no firmware check and no update entity without the online check."""
-    entry = _wave_entry(mock_config_entry, online_firmware_check=False)
-    await setup_integration(hass, entry, [Platform.UPDATE])
-
-    assert mock_airos_wave_class.call_args.kwargs["online_update_check"] is False
-    mock_airos_client.update_check.assert_not_awaited()
-    assert entry.runtime_data.firmware is None
-    assert not _update_entity_ids(entity_registry, entry)
-
-
-@pytest.mark.parametrize(
-    "ap_status_fixture", ["airos_wave_nano_ap-ptp.json"], indirect=True
-)
 @pytest.mark.parametrize(
     "exception",
     [
@@ -276,7 +227,7 @@ async def test_wave_update_check_failure(
     exception: type[Exception],
 ) -> None:
     """Test a failing firmware check does not block setup."""
-    entry = _wave_entry(mock_config_entry, online_firmware_check=True)
+    entry = mock_config_entry
     mock_airos_client.update_check.side_effect = exception
     await setup_integration(hass, entry, [Platform.UPDATE])
 

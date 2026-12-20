@@ -33,12 +33,10 @@
                 "sections": {
                     "additional_settings": {
                         "data": {
-                            "online_firmware_check": "Let the device check for new firmware",
                             "ssl": "Use HTTPS",
                             "verify_ssl": "Verify SSL certificate"
                         },
                         "data_description": {
-                            "online_firmware_check": "Once a day, Home Assistant asks the device to check Ubiquiti's firmware server; Home Assistant itself does not contact Ubiquiti. airOS 8 devices always do this, the setting is currently only used for Wave devices.",
                             "ssl": "Whether the connection should be encrypted (required for most devices)",
                             "verify_ssl": "Whether the certificate should be verified when using HTTPS. This should be off for self-signed certificates"
                         },
@@ -60,12 +58,10 @@
                 "sections": {
                     "additional_settings": {
                         "data": {
-                            "online_firmware_check": "Let the device check for new firmware",
                             "ssl": "Use HTTPS",
                             "verify_ssl": "Verify SSL certificate"
                         },
                         "data_description": {
-                            "online_firmware_check": "Once a day, Home Assistant asks the device to check Ubiquiti's firmware server; Home Assistant itself does not contact Ubiquiti. airOS 8 devices always do this, the setting is currently only used for Wave devices.",
                             "ssl": "Whether the connection should be encrypted (required for most devices)",
                             "verify_ssl": "Whether the certificate should be verified when using HTTPS. This should be off for self-signed certificates"
                         },
@@ -91,12 +87,10 @@
                 "sections": {
                     "additional_settings": {
                         "data": {
-                            "online_firmware_check": "Let the device check for new firmware",
                             "ssl": "Use HTTPS",
                             "verify_ssl": "Verify SSL certificate"
                         },
                         "data_description": {
-                            "online_firmware_check": "Once a day, Home Assistant asks the device to check Ubiquiti's firmware server; Home Assistant itself does not contact Ubiquiti. airOS 8 devices always do this, the setting is currently only used for Wave devices.",
                             "ssl": "Whether the connection should be encrypted (required for most devices)",
                             "verify_ssl": "Whether the certificate should be verified when using HTTPS. This should be off for self-signed certificates"
                         },

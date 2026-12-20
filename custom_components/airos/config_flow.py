@@ -49,8 +49,6 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
 from .const import (
     CONF_LEGACY_SSL,
-    CONF_ONLINE_FIRMWARE_CHECK,
-    DEFAULT_ONLINE_FIRMWARE_CHECK,
     DEFAULT_SSL,
     DEFAULT_USERNAME,
     DEFAULT_VERIFY_SSL,
@@ -81,10 +79,6 @@ STEP_DISCOVERY_DATA_SCHEMA = probatio.Schema(
                     probatio.Required(
                         CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL
                     ): bool,
-                    probatio.Required(
-                        CONF_ONLINE_FIRMWARE_CHECK,
-                        default=DEFAULT_ONLINE_FIRMWARE_CHECK,
-                    ): bool,
                 }
             ),
             {"collapsed": True},
@@ -101,7 +95,7 @@ class AirOSConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Ubiquiti airOS."""
 
     VERSION = 3
-    MINOR_VERSION = 2
+    MINOR_VERSION = 1
 
     _discovery_task: asyncio.Task | None = None
 
@@ -286,12 +280,6 @@ class AirOSConfigFlow(ConfigFlow, domain=DOMAIN):
                                     CONF_VERIFY_SSL,
                                     default=current_data[SECTION_ADDITIONAL_SETTINGS][
                                         CONF_VERIFY_SSL
-                                    ],
-                                ): bool,
-                                probatio.Required(
-                                    CONF_ONLINE_FIRMWARE_CHECK,
-                                    default=current_data[SECTION_ADDITIONAL_SETTINGS][
-                                        CONF_ONLINE_FIRMWARE_CHECK
                                     ],
                                 ): bool,
                             }

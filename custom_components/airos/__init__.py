@@ -34,8 +34,6 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     CONF_LEGACY_SSL,
-    CONF_ONLINE_FIRMWARE_CHECK,
-    DEFAULT_ONLINE_FIRMWARE_CHECK,
     DEFAULT_SSL,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
@@ -118,13 +116,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> Non
         ) from err
 
     is_wave = device_data["family"] == WAVE_FAMILY
-    online_check: bool = entry.data[SECTION_ADDITIONAL_SETTINGS][
-        CONF_ONLINE_FIRMWARE_CHECK
-    ]
-    # Only let a Wave device contact Ubiquiti when the user allowed that
-    wave_options: dict[str, Any] = (
-        {"online_update_check": online_check} if is_wave else {}
-    )
+    # Like airOS 8, a Wave device checks Ubiquiti's server for new firmware
+    # itself (the library only does that for Wave when asked to)
+    wave_options: dict[str, Any] = {"online_update_check": True} if is_wave else {}
     airos_device = get_device_class(device_data)(**conn_data, **wave_options)
 
     data_coordinator = AirOSDataUpdateCoordinator(
@@ -136,13 +130,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> Non
 
         firmware_coordinator: AirOSFirmwareUpdateCoordinator | None = None
         if is_wave:
-            if online_check:
-                firmware_coordinator = AirOSFirmwareUpdateCoordinator(
-                    hass, entry, airos_device
-                )
-                # Not a first refresh: an unreachable firmware server
-                # must not block setup, the update entity is unavailable
-                await firmware_coordinator.async_refresh()
+            firmware_coordinator = AirOSFirmwareUpdateCoordinator(
+                hass, entry, airos_device
+            )
+            # Not a first refresh: an unreachable firmware server
+            # must not block setup, the update entity is unavailable
+            await firmware_coordinator.async_refresh()
         elif device_data["fw_major"] >= 8:
             firmware_coordinator = AirOSFirmwareUpdateCoordinator(
                 hass, entry, airos_device
@@ -245,15 +238,6 @@ async def async_migrate_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> N
             version=new_version,
             minor_version=new_minor_version,
         )
-
-    # 3.2 Add the online firmware check setting (off)
-    if entry.version == 3 and entry.minor_version == 1:
-        new_data = {**entry.data}
-        new_data[SECTION_ADDITIONAL_SETTINGS] = {
-            **new_data[SECTION_ADDITIONAL_SETTINGS],
-            CONF_ONLINE_FIRMWARE_CHECK: DEFAULT_ONLINE_FIRMWARE_CHECK,
-        }
-        hass.config_entries.async_update_entry(entry, data=new_data, minor_version=2)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: AirOSConfigEntry) -> None:
